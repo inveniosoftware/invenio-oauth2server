@@ -8,8 +8,10 @@
 
 {%- import "invenio_oauth2server/settings/helpers.html" as helpers with context %}
 {%- from "invenio_oauth2server/settings/_macros.html" import render_field with context %}
+{%- from "invenio_accounts/settings/reauth_box.html" import reauth_box %}
 
 {% block settings_content %}
+  {{ reauth_box("applications", _("Manage applications")) }}
   {{ helpers.panel_start(_('Application / %(client_name)s',
                            client_name=client.name), with_body=False,) }}
   <div class="panel-body">
@@ -21,10 +23,12 @@
       </div>
       <div class="col-md-12 col-lg-3">
         <form method="POST" action="{{ url_for('.client_reset', client_id=client.client_id) }}">
+          <fieldset {% if is_reauth_locked() %}disabled{% endif %}>
           <input type="hidden" name="reset" value="yes">
           <button type="submit" class="btn btn-danger">
             <i class="fa fa-ban"></i> {{ _('Reset client secret') }}
           </button>
+          </fieldset>
         </form>
       </a>
     </div>
@@ -36,6 +40,7 @@
   <hr>
   <div class="panel-body">
     <form method="POST" role="form" action="">
+      <fieldset {% if is_reauth_locked() %}disabled{% endif %}>
       {%- for field in form %}
       {{ render_field(field) }}
       {%- endfor %}
@@ -43,6 +48,7 @@
         <button type="submit" name="delete" class="btn btn-danger"><i class="fa fa-trash-o"></i> {{ _('Delete') }}</button>
         <button type="submit" name="save" class="btn btn-primary"><i class="fa fa-check"></i> {{ _('Save') }}</button>
       </div>
+      </fieldset>
     </form>
   </div>
   {{helpers.panel_end(with_body=False)}}

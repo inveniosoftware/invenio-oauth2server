@@ -7,6 +7,7 @@
 {%- extends config.OAUTH2SERVER_COVER_TEMPLATE %}
 
 {%- import "invenio_oauth2server/settings/helpers.html" as helpers with context %}
+{%- from "invenio_accounts/settings/reauth_box.html" import reauth_box %}
 
 {% block page_body %}
 <div class="container">
@@ -51,8 +52,9 @@
 </div>
 <hr />
 <div align="center">
+  {{ reauth_box("authorize_application", _("Confirm it's you")) }}
   <form action="" method="POST">
-    <button type="submit" value="yes" name="confirm" class="btn btn-success"><i class="fa fa-check"></i> {{ _('Authorize application') }}</button>
+    <button type="submit" value="yes" name="confirm" class="btn btn-success" {% if is_reauth_locked() %}disabled{% endif %}><i class="fa fa-check"></i> {{ _('Authorize application') }}</button>
     <button type="submit" value="no" name="confirm" class="btn btn-danger"><i class="fa fa-ban"></i> {{ _('Reject') }}</button>
   </form>
 </div>

@@ -7,13 +7,20 @@
 {%- extends "invenio_oauth2server/settings/index.html" %}
 
 {%- import "invenio_oauth2server/settings/helpers.html" as helpers with context %}
+{%- from "invenio_accounts/settings/reauth_box.html" import reauth_box %}
 
 {% block settings_content %}
+  {{ reauth_box("applications", _("Manage applications")) }}
+  {%- set revoke_button_class = "btn-default" %}
+  {%- if is_reauth_locked() %}
+    {%- set revoke_button_class = "btn-default disabled" %}
+  {%- endif %}
   {{ helpers.panel_start(
       _('Authorized application: %(client_name)s',
       client_name=token.client.name), with_body=False,
       btn_href2=url_for('.token_revoke', token_id=token.id),
-      btn_icon2='fa fa-times-circle', btn2='Revoke'
+      btn_icon2='fa fa-times-circle', btn2='Revoke',
+      btn_class2=revoke_button_class
   ) }}
   <div class="panel-body">
     <div class="row">

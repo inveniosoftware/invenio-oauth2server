@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2015-2018 CERN.
+# SPDX-FileCopyrightText: 2015-2026 CERN.
 # SPDX-FileCopyrightText: 2023 Graz University of Technology.
 # SPDX-FileCopyrightText: 2026 KTH Royal Institute of Technology.
 # SPDX-License-Identifier: MIT
@@ -17,6 +17,7 @@ from flask import (
     request,
 )
 from flask_login import login_required
+from invenio_accounts.reauth import is_reauth_fresh, reauth_redirect
 from oauthlib.oauth2.rfc6749.errors import InvalidClientError, OAuth2Error
 
 from ..models import Client
@@ -77,7 +78,12 @@ def authorize(*args, **kwargs):
         )
 
     confirm = request.form.get("confirm", "no")
-    return confirm == "yes"
+    user_authorizes = confirm == "yes"
+
+    if user_authorizes and not is_reauth_fresh():
+        return reauth_redirect(request.full_path)
+
+    return user_authorizes
 
 
 @blueprint.route(
