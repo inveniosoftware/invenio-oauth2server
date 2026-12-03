@@ -7,8 +7,10 @@
 
 {%- import "invenio_oauth2server/settings/helpers.html" as helpers with context %}
 {%- from "invenio_oauth2server/settings/_macros.html" import render_field, render_scopes_field with context %}
+{%- from "invenio_accounts/settings/reauth_box.html" import reauth_box %}
 
 {% block settings_content %}
+  {{ reauth_box("applications", _("Manage applications")) }}
   {{ helpers.panel_start(
       _('%(name)s', name=token.client.name),
       breadcrumb_path=url_for('.index'),
@@ -51,6 +53,7 @@
     {% endif %}
 
     <form class="ui form" method="POST" role="form" action="">
+      <fieldset {% if is_reauth_locked() %}disabled{% endif %}>
       {{ render_field(form.name, autofocus=True) }}
       {{ render_scopes_field(form.scopes) }}
       {{ form.csrf_token }}
@@ -63,6 +66,7 @@
           <i class="icon check" aria-hidden="true"></i> {{ _('Save') }}
         </button>
       </div>
+      </fieldset>
     </form>
   </div>
   {{helpers.panel_end(with_body=False)}}

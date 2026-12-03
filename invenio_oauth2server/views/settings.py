@@ -19,6 +19,7 @@ from flask import (
     url_for,
 )
 from flask_login import current_user, login_required
+from invenio_accounts.reauth import reauth_required
 from invenio_db import db
 from invenio_i18n import lazy_gettext as _
 
@@ -136,6 +137,7 @@ def index():
 
 @blueprint.route("/clients/new/", methods=["GET", "POST"])
 @login_required
+@reauth_required(methods=["POST"])
 def client_new():
     """Create new client."""
     form = ClientForm(request.form)
@@ -156,6 +158,7 @@ def client_new():
 
 @blueprint.route("/clients/<string:client_id>/", methods=["GET", "POST"])
 @login_required
+@reauth_required(methods=["POST"])
 @client_getter()
 def client_view(client):
     """Show client's detail."""
@@ -178,6 +181,7 @@ def client_view(client):
 
 @blueprint.route("/clients/<string:client_id>/reset/", methods=["POST"])
 @login_required
+@reauth_required()
 @client_getter()
 def client_reset(client):
     """Reset client's secret."""
@@ -192,6 +196,7 @@ def client_reset(client):
 #
 @blueprint.route("/tokens/new/", methods=["GET", "POST"])
 @login_required
+@reauth_required(methods=["POST"])
 def token_new():
     """Create new token."""
     expires_in_choices = current_app.config[
@@ -234,6 +239,7 @@ def token_new():
 
 @blueprint.route("/tokens/<string:token_id>/", methods=["GET", "POST"])
 @login_required
+@reauth_required(methods=["POST"])
 @token_getter()
 def token_view(token):
     """Show token details."""
@@ -271,6 +277,7 @@ def token_view(token):
     ],
 )
 @login_required
+@reauth_required()
 @token_getter(is_personal=False, is_internal=False)
 def token_revoke(token):
     """Revoke Authorized Application token."""

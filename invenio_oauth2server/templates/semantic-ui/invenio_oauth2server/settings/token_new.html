@@ -8,14 +8,17 @@
 
 {%- import "invenio_oauth2server/settings/helpers.html" as helpers with context %}
 {%- from "invenio_oauth2server/settings/_macros.html" import render_field, render_scopes_field with context %}
+{%- from "invenio_accounts/settings/reauth_box.html" import reauth_box %}
 
 {% block settings_content %}
+{{ reauth_box("applications", _("Manage applications")) }}
 {{ helpers.panel_start(
     _('New personal access token'),
     breadcrumb_path=url_for('.index'),
     breadcrumb_title=_('Applications'),
 ) }}
 <form class="ui form" role="form" method="POST">
+  <fieldset {% if is_reauth_locked() %}disabled{% endif %}>
   {{ render_field(form.name, autofocus=True) }}
   {{ render_scopes_field(form.scopes) }}
   {%- if form.expires_in %}
@@ -28,6 +31,7 @@
   <button type="submit" class="ui labeled icon button primary">
     <i class="icon check" aria-hidden="true"></i> {{ _('Create') }}
   </button>
+  </fieldset>
 </form>
 {{helpers.panel_end()}}
 {% endblock %}
