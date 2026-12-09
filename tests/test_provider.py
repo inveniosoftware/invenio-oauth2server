@@ -4,6 +4,7 @@
 
 """Test OAuth2Server providers."""
 
+import re
 from datetime import datetime, timedelta, timezone
 
 import pytest
@@ -517,6 +518,41 @@ def test_auth_flow_denied(provider_fixture):
         r = client.get(next_url, query_string=data)
         assert r.status_code == 200
         assert r.data == b"Access denied: error=access_denied"
+
+
+def test_auth_flow_confirm_requires_csrf_token(provider_fixture, monkeypatch):
+    """Confirming an authorization request without a CSRF token is rejected."""
+    app = provider_fixture
+    with app.test_request_context():
+        with app.test_client() as client:
+            login(client)
+            monkeypatch.setitem(app.config, "WTF_CSRF_ENABLED", True)
+
+            r = client.get(url_for("oauth2test.login"))
+            assert r.status_code == 302
+            next_url, data = parse_redirect(r.location)
+
+            # User confirms request, but no CSRF token is sent
+            data["confirm"] = "yes"
+            data["scope"] = "test:scope"
+            data["state"] = ""
+
+            r = client.post(next_url, data=data)
+            assert r.status_code == 400
+
+            # Authorize page renders the CSRF token in the form
+            r = client.get(next_url, query_string=data)
+            assert r.status_code == 200
+            csrf_token = re.search(
+                r'name="csrf_token" type="hidden" value="([^"]+)"', r.text
+            ).group(1)
+
+            # User confirms request with the CSRF token
+            data["csrf_token"] = csrf_token
+            r = client.post(next_url, data=data)
+            assert r.status_code == 302
+            next_url, data = parse_redirect(r.location)
+            assert "code" in data
 
 
 def test_personal_access_token(provider_fixture):

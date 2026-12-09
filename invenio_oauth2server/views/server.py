@@ -19,6 +19,7 @@ from flask import (
 from flask_login import login_required
 from oauthlib.oauth2.rfc6749.errors import InvalidClientError, OAuth2Error
 
+from ..forms import AuthorizeForm
 from ..models import Client
 from ..provider import oauth2
 from ..proxies import current_oauth2server
@@ -69,12 +70,16 @@ def authorize(*args, **kwargs):
         scopes = current_oauth2server.scopes
         ctx = dict(
             client=client,
+            form=AuthorizeForm(),
             oauth_request=kwargs.get("request"),
             scopes=[scopes[x] for x in kwargs.get("scopes", [])],
         )
         return render_template(
             current_app.config["OAUTH2SERVER_AUTHORIZE_TEMPLATE"], **ctx
         )
+
+    if not AuthorizeForm().validate_on_submit():
+        abort(400)
 
     confirm = request.form.get("confirm", "no")
     return confirm == "yes"

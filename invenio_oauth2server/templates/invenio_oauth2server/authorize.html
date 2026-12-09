@@ -52,6 +52,7 @@
 <hr />
 <div align="center">
   <form action="" method="POST">
+    {{ form.csrf_token }}
     <button type="submit" value="yes" name="confirm" class="btn btn-success"><i class="fa fa-check"></i> {{ _('Authorize application') }}</button>
     <button type="submit" value="no" name="confirm" class="btn btn-danger"><i class="fa fa-ban"></i> {{ _('Reject') }}</button>
   </form>

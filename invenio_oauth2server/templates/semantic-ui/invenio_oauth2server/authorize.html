@@ -59,6 +59,7 @@
     <div class="ui divider"></div>
 
     <form action="" method="POST">
+      {{ form.csrf_token }}
       <button type="submit" value="yes" name="confirm" class="ui button positive"><i class="icon check"></i> {{ _('Authorize application') }}</button>
       <button type="submit" value="no" name="confirm" class="ui button negative"><i class="icon ban"></i> {{ _('Reject') }}</button>
     </form>
