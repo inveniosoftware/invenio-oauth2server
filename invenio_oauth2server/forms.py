@@ -206,3 +206,7 @@ class TokenNewForm(TokenForm):
         choices=[],  # Must be dynamically provided in view.
         widget=select_widget,
     )
+
+
+class AuthorizeForm(Form):
+    """Authorize form, only carries the CSRF token."""
